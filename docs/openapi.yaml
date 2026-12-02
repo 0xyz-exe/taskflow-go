@@ -1,0 +1,79 @@
+openapi: 3.1.0
+info:
+  title: TaskFlow API
+  version: 1.0.0
+  description: Beginner-friendly task manager API.
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /health:
+    get:
+      responses:
+        '200': { description: Application health }
+  /ready:
+    get:
+      responses:
+        '200': { description: Database ready }
+        '503': { description: Database unavailable }
+  /api/v1/tasks:
+    get:
+      summary: List, search and filter tasks
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+        - { name: status, in: query, schema: { type: string, enum: [pending, in_progress, completed] } }
+        - { name: priority, in: query, schema: { type: string, enum: [low, medium, high] } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: sort_by, in: query, schema: { type: string, enum: [created_at, updated_at, due_date, title, priority, status] } }
+        - { name: order, in: query, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200': { description: Paginated task list }
+        '400': { description: Invalid query }
+    post:
+      summary: Create task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskInput' }
+      responses:
+        '201': { description: Created; Location header set }
+        '415': { description: Unsupported media type }
+        '422': { description: Validation error }
+  /api/v1/tasks/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      responses: { '200': { description: Task }, '404': { description: Not found } }
+    put:
+      summary: Replace task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskInput' }
+      responses: { '200': { description: Updated }, '422': { description: Validation error } }
+    patch:
+      summary: Partially update task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskPatch' }
+      responses: { '200': { description: Updated }, '422': { description: Validation error } }
+    delete:
+      responses: { '204': { description: Deleted with empty body }, '404': { description: Not found } }
+components:
+  schemas:
+    TaskInput:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 150 }
+        description: { type: string, maxLength: 2000 }
+        status: { type: string, enum: [pending, in_progress, completed], default: pending }
+        priority: { type: string, enum: [low, medium, high], default: medium }
+        due_date: { type: [string, 'null'], format: date-time }
+    TaskPatch:
+      allOf: [{ $ref: '#/components/schemas/TaskInput' }]

@@ -1,0 +1,10 @@
+.tools/
+/data/
+*.db
+*.db-shm
+*.db-wal
+coverage.out
+taskflow
+.env
+.env.*
+!.env.example
