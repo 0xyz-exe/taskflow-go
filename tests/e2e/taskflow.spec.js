@@ -1,0 +1,47 @@
+const { test, expect } = require('@playwright/test');
+
+test('real API-backed task lifecycle, filters, themes, docs and mobile layout', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'TaskFlow' })).toBeVisible();
+  const unique = `e2e-${Date.now()}`;
+  await page.getByLabel('Title').fill(unique);
+  await page.getByLabel('Description').fill('Created by Playwright');
+  await page.locator('#priority').selectOption('high');
+  await page.getByRole('button', { name: 'Save task' }).click();
+  const card = page.locator('.task').filter({ hasText: unique });
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('high');
+  await card.getByRole('button', { name: 'Complete' }).click();
+  await expect(card).toContainText('completed');
+  await page.locator('#search').fill(unique);
+  await expect(page.locator('.task')).toHaveCount(1);
+  await page.getByLabel('Filter by status').selectOption('completed');
+  await expect(page.locator('.task')).toHaveCount(1);
+  await page.locator('#search').fill('no-match-expected');
+  await expect(page.getByText('No tasks yet. Add one above.')).toBeVisible();
+  await page.locator('#search').fill(unique);
+  await expect(card).toBeVisible();
+  await card.getByRole('button', { name: 'Edit' }).click();
+  await page.getByLabel('Title').fill(`${unique}-edited`);
+  await page.getByRole('button', { name: 'Save task' }).click();
+  await expect(page.locator('.task').filter({ hasText: `${unique}-edited` })).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('.task').filter({ hasText: `${unique}-edited` }).getByRole('button', { name: 'Delete' }).click();
+  await expect(page.locator('.task').filter({ hasText: `${unique}-edited` })).toHaveCount(0);
+
+  await page.locator('#theme').click();
+  await expect(page.locator('body')).toHaveClass(/dark/);
+  await page.screenshot({ path: 'docs/screenshots/dashboard-dark-e2e.png', fullPage: true });
+  await page.locator('#theme').click();
+  await page.screenshot({ path: 'docs/screenshots/dashboard-desktop-e2e.png', fullPage: true });
+  await page.goto('/docs');
+  await expect(page.getByRole('link', { name: '/openapi.yaml' })).toBeVisible();
+  await page.screenshot({ path: 'docs/screenshots/api-documentation-e2e.png', fullPage: true });
+  await page.goto('/openapi.yaml');
+  await expect(page.locator('body')).toContainText('openapi: 3.1.0');
+  await page.goto('/');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('heading', { name: 'TaskFlow' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: 'docs/screenshots/dashboard-mobile-e2e.png', fullPage: true });
+});

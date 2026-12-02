@@ -1,4 +1,7 @@
 .tools/
+node_modules/
+test-results/
+playwright-report/
 /data/
 *.db
 *.db-shm

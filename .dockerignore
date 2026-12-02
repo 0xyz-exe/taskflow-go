@@ -1,0 +1,10 @@
+.git
+.tools
+node_modules
+test-results
+playwright-report
+coverage.out
+data
+*.db
+*.db-shm
+*.db-wal

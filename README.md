@@ -2,6 +2,21 @@
 
 Lightweight task management REST API built with native Go, SQLite, middleware, validation and automated tests. Beginner-friendly; no web framework.
 
+## Project Preview
+
+![TaskFlow Dashboard](docs/screenshots/dashboard-desktop.png)
+
+## Screenshots
+
+### Dark mode
+![TaskFlow dark dashboard](docs/screenshots/dashboard-dark.png)
+
+### Mobile dashboard
+![TaskFlow mobile dashboard](docs/screenshots/dashboard-mobile.png)
+
+### API documentation entry
+![TaskFlow API docs](docs/screenshots/api-documentation-e2e.png)
+
 > Authentication is out of scope. Bind to loopback for local use. Do not expose this writable API publicly without authentication, abuse controls and persistent storage.
 
 ## Features
@@ -57,13 +72,21 @@ go test ./...
 go test -race ./... # cgo-capable toolchain required
 go test -coverprofile=coverage.out ./...
 go build ./cmd/api
+npm ci
+npx playwright install chromium
+npm run test:e2e
 ```
 
-Local Windows CGO-disabled run: `go test ./...` passes. Package coverage is currently below the aspirational 80% target; see project verification report in the delivery handoff. CI runs race tests on Ubuntu.
+Local Windows CGO-disabled run: Go tests pass. Package coverage remains below the requested 80% target. GitHub Actions CI passed, including race detection on Linux. The Playwright suite exercises create, complete, search, filtering, empty state, edit, delete, themes, docs and responsive layout against the local API.
 
 ## Docker
 
-Dockerfile uses a minimal scratch runtime. Build/run requires Docker daemon; not verified locally where Docker Desktop daemon was unavailable.
+```sh
+docker build -t taskflow-go .
+docker run --rm -p 127.0.0.1:8080:8080 -v taskflow-data:/data -e DATABASE_PATH=/data/taskflow.db taskflow-go
+```
+
+Local image build and container smoke tests passed. Use persistent storage; don't expose an unauthenticated writable deployment.
 
 ## Security and limitations
 
@@ -71,11 +94,15 @@ Parameterized SQL, strict JSON fields, bounded body, same-origin UI, no forwarde
 
 ## Repository details
 
-- Repository: https://github.com/0xyz-exe/taskflow-go (publication status to be verified)
-- Maintainer: [0xyz-exe](https://github.com/0xyz-exe)
-- License: MIT
-- Default branch: `main`
-- Live demo: none; run locally
+| Field | Value |
+|---|---|
+| Repository | [0xyz-exe/taskflow-go](https://github.com/0xyz-exe/taskflow-go) |
+| Visibility | Public |
+| Default branch | `main` |
+| Maintainer | [0xyz-exe](https://github.com/0xyz-exe) |
+| License | [MIT](LICENSE) |
+| CI | [GitHub Actions](https://github.com/0xyz-exe/taskflow-go/actions/workflows/ci.yml) |
+| Demo | None; run locally |
 
 ## License
 
