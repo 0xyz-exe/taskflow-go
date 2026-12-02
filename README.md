@@ -20,6 +20,13 @@ Lightweight task management REST API built with native Go, SQLite, middleware, v
 ### Live API response
 ![TaskFlow API response](docs/screenshots/api-response.png)
 
+### Create and edit forms
+![Create task](docs/screenshots/create-task.png)
+![Edit task](docs/screenshots/edit-task.png)
+
+### Filtered tasks
+![Filtered task list](docs/screenshots/task-filtering.png)
+
 > Authentication is out of scope. Bind to loopback for local use. Do not expose this writable API publicly without authentication, abuse controls and persistent storage.
 
 ## Features

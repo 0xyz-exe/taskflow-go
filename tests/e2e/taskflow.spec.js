@@ -7,6 +7,7 @@ test('real API-backed task lifecycle, filters, themes, docs and mobile layout', 
   await page.getByLabel('Title').fill(unique);
   await page.getByLabel('Description').fill('Created by Playwright');
   await page.locator('#priority').selectOption('high');
+  await page.screenshot({ path: 'docs/screenshots/create-task.png', fullPage: true });
   await page.getByRole('button', { name: 'Save task' }).click();
   const card = page.locator('.task').filter({ hasText: unique });
   await expect(card).toBeVisible();
@@ -17,11 +18,13 @@ test('real API-backed task lifecycle, filters, themes, docs and mobile layout', 
   await expect(page.locator('.task')).toHaveCount(1);
   await page.getByLabel('Filter by status').selectOption('completed');
   await expect(page.locator('.task')).toHaveCount(1);
+  await page.screenshot({ path: 'docs/screenshots/task-filtering.png', fullPage: true });
   await page.locator('#search').fill('no-match-expected');
   await expect(page.getByText('No tasks yet. Add one above.')).toBeVisible();
   await page.locator('#search').fill(unique);
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: 'Edit' }).click();
+  await page.screenshot({ path: 'docs/screenshots/edit-task.png', fullPage: true });
   await page.getByLabel('Title').fill(`${unique}-edited`);
   await page.getByRole('button', { name: 'Save task' }).click();
   await expect(page.locator('.task').filter({ hasText: `${unique}-edited` })).toBeVisible();
@@ -31,12 +34,12 @@ test('real API-backed task lifecycle, filters, themes, docs and mobile layout', 
 
   await page.locator('#theme').click();
   await expect(page.locator('body')).toHaveClass(/dark/);
-  await page.screenshot({ path: 'docs/screenshots/dashboard-dark-e2e.png', fullPage: true });
+  await page.screenshot({ path: 'docs/screenshots/dashboard-dark.png', fullPage: true });
   await page.locator('#theme').click();
-  await page.screenshot({ path: 'docs/screenshots/dashboard-desktop-e2e.png', fullPage: true });
+  await page.screenshot({ path: 'docs/screenshots/dashboard-desktop.png', fullPage: true });
   await page.goto('/docs');
   await expect(page.getByRole('link', { name: '/openapi.yaml' })).toBeVisible();
-  await page.screenshot({ path: 'docs/screenshots/api-documentation-e2e.png', fullPage: true });
+  await page.screenshot({ path: 'docs/screenshots/api-documentation.png', fullPage: true });
   const spec = await page.request.get('/openapi.yaml');
   expect(spec.ok()).toBeTruthy();
   expect(await spec.text()).toContain('openapi: 3.1.0');
@@ -46,10 +49,10 @@ test('real API-backed task lifecycle, filters, themes, docs and mobile layout', 
   expect(responseJSON.success).toBe(true);
   await page.setContent('<main><h1>Actual TaskFlow API response</h1><pre id="response"></pre></main><style>body{font:16px system-ui;color:#17252b;background:#f4f7f9;padding:32px}main{max-width:960px;margin:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid #ccd;padding:24px;border-radius:10px}</style>');
   await page.locator('#response').evaluate((el, value) => { el.textContent = JSON.stringify(value, null, 2); }, responseJSON);
-  await page.screenshot({ path: 'docs/screenshots/api-response-e2e.png', fullPage: true });
+  await page.screenshot({ path: 'docs/screenshots/api-response.png', fullPage: true });
   await page.goto('/');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('heading', { name: 'TaskFlow' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await page.screenshot({ path: 'docs/screenshots/dashboard-mobile-e2e.png', fullPage: true });
+  await page.screenshot({ path: 'docs/screenshots/dashboard-mobile.png', fullPage: true });
 });
