@@ -4,7 +4,7 @@ module.exports = {
   use: { baseURL: 'http://127.0.0.1:8080', browserName: 'chromium', viewport: { width: 1440, height: 1000 } },
   reporter: 'list',
   webServer: {
-    command: process.platform === 'win32' && require('fs').existsSync('.tools/go/bin/go.exe') ? '.tools/go/bin/go.exe run ./cmd/api' : 'go run ./cmd/api',
+    command: process.platform === 'win32' && require('fs').existsSync('.tools/go/bin/go.exe') ? `"${require('path').resolve('.tools/go/bin/go.exe')}" run ./cmd/api` : 'go run ./cmd/api',
     url: 'http://127.0.0.1:8080/ready',
     timeout: 120000,
     reuseExistingServer: !process.env.CI,
