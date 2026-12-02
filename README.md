@@ -15,7 +15,10 @@ Lightweight task management REST API built with native Go, SQLite, middleware, v
 ![TaskFlow mobile dashboard](docs/screenshots/dashboard-mobile.png)
 
 ### API documentation entry
-![TaskFlow API docs](docs/screenshots/api-documentation-e2e.png)
+![TaskFlow API docs](docs/screenshots/api-documentation.png)
+
+### Live API response
+![TaskFlow API response](docs/screenshots/api-response.png)
 
 > Authentication is out of scope. Bind to loopback for local use. Do not expose this writable API publicly without authentication, abuse controls and persistent storage.
 

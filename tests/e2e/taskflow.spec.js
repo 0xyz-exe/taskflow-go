@@ -37,8 +37,16 @@ test('real API-backed task lifecycle, filters, themes, docs and mobile layout', 
   await page.goto('/docs');
   await expect(page.getByRole('link', { name: '/openapi.yaml' })).toBeVisible();
   await page.screenshot({ path: 'docs/screenshots/api-documentation-e2e.png', fullPage: true });
-  await page.goto('/openapi.yaml');
-  await expect(page.locator('body')).toContainText('openapi: 3.1.0');
+  const spec = await page.request.get('/openapi.yaml');
+  expect(spec.ok()).toBeTruthy();
+  expect(await spec.text()).toContain('openapi: 3.1.0');
+  const response = await page.request.get('/api/v1/tasks?limit=1');
+  expect(response.ok()).toBeTruthy();
+  const responseJSON = await response.json();
+  expect(responseJSON.success).toBe(true);
+  await page.setContent('<main><h1>Actual TaskFlow API response</h1><pre id="response"></pre></main><style>body{font:16px system-ui;color:#17252b;background:#f4f7f9;padding:32px}main{max-width:960px;margin:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid #ccd;padding:24px;border-radius:10px}</style>');
+  await page.locator('#response').evaluate((el, value) => { el.textContent = JSON.stringify(value, null, 2); }, responseJSON);
+  await page.screenshot({ path: 'docs/screenshots/api-response-e2e.png', fullPage: true });
   await page.goto('/');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole('heading', { name: 'TaskFlow' })).toBeVisible();
